@@ -4,9 +4,32 @@ set -e
 basedir="$(dirname "$(realpath "$0")")"
 cd "$basedir"
 
+case "${1:-aarch64}" in
+    aarch64)
+        target=aarch64-linux-android
+        arch=aarch64
+        ;;
+    armv7)
+        target=armv7-linux-androideabi
+        arch=armv7
+        ;;
+    *)
+        echo "Usage: $0 [aarch64|armv7]" >&2
+        exit 1
+        ;;
+esac
+
 export CFLAGS= CXXFLAGS= CPPFLAGS= LDFLAGS= RUSTFLAGS=
 
-dx build --android --target aarch64-linux-android --release
+# Dioxus reuses the generated Android project across targets.
+ANDROID_JNI_LIBS="target/dx/transfer/release/android/app/app/src/main/jniLibs"
+case "$arch" in
+    aarch64) rm -rf "$ANDROID_JNI_LIBS/armeabi-v7a" ;;
+    armv7) rm -rf "$ANDROID_JNI_LIBS/arm64-v8a" ;;
+esac
+rm -rf "$ANDROID_JNI_LIBS/x86" "$ANDROID_JNI_LIBS/x86_64"
+
+dx build --android --target "$target" --release
 
 ANDROID_APP="target/dx/transfer/release/android/app/app"
 ANDROID_RES="$ANDROID_APP/src/main/res"
@@ -37,13 +60,17 @@ cp android/res/mipmap-xxxhdpi/ic_launcher.webp             "$ANDROID_RES/mipmap-
 )
 
 cp ./target/dx/transfer/release/android/app/app/build/outputs/apk/release/app-release-unsigned.apk \
-   ./transfer-aarch64-unsigned.apk
+   "./transfer-$arch-unsigned.apk"
 cp ./target/dx/transfer/release/android/app/app/build/outputs/bundle/release/app-release.aab \
-   ./transfer-aarch64-unsigned.aab
+   "./transfer-$arch-unsigned.aab"
 
-./android-sign.sh
+APK_UNSIGNED="${APK_UNSIGNED:-transfer-$arch-unsigned.apk}" \
+APK_SIGNED="${APK_SIGNED:-transfer-$arch.apk}" \
+AAB_UNSIGNED="${AAB_UNSIGNED:-transfer-$arch-unsigned.aab}" \
+AAB_SIGNED="${AAB_SIGNED:-transfer-$arch.aab}" \
+    ./android-sign.sh
 
 echo
 echo "Successfully built Android packages (signed with dev keys):"
-echo "  transfer-aarch64.apk"
-echo "  transfer-aarch64.aab"
+echo "  transfer-$arch.apk"
+echo "  transfer-$arch.aab"

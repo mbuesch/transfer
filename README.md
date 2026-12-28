@@ -113,12 +113,16 @@ On the build PC (Linux) run the provided script to build the Android packages:
 ./android-build.sh
 ```
 
+For 32-bit ARM devices, run `./android-build-32bit.sh` instead.
+
 Install the generated APK on your Android device (via ADB sideloading).
 Plug in your Android device, ensure Developer Mode, USB debugging and Sideloading are enabled, and run:
 
 ```sh
 ./android-install.sh
 ```
+
+For 32-bit ARM devices, run `./android-install-32bit.sh` instead.
 
 ## Firewall / Ports
 
