@@ -134,6 +134,19 @@ jobs:
             android-connect-tcpip.sh \
             android-logcat-errors.sh \
             transfer-aarch64/
+          ./android-build-32bit.sh
+          mkdir transfer-armv7
+          cp \
+            transfer-armv7.aab \
+            transfer-armv7.apk \
+            transfer-armv7.apk.idsig \
+            transfer-armv7-unsigned.aab \
+            transfer-armv7-unsigned.apk \
+            android-install-32bit.sh \
+            android-connect-tcpip.sh \
+            android-logcat-errors.sh \
+            transfer-armv7/
+
 
       # Upload artifacts
       - name: Upload Windows app
@@ -163,5 +176,15 @@ jobs:
           retention-days: 90
           if-no-files-found: error
           compression-level: 6
+      - name: Upload Android app (32 bit)
+        if: matrix.toolchain.name == 'stable' && matrix.os.name == 'linux'
+        uses: actions/upload-artifact@v7
+        with:
+          name: transfer-android-app-armv7
+          path: transfer-armv7
+          retention-days: 90
+          if-no-files-found: error
+          compression-level: 6
+
 
 # vim: ts=2 sw=2 expandtab
